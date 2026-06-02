@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Débat Bourgeois — Bourg-Charente</title>
+<meta name="description" content="Site de débat ouvert animé par deux élus de Bourg-Charente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1F3A5F; --primary-deep: #142A45; --accent: #C8423A; --accent-deep: #9F2F28;
+    --gold: #C4A437; --grey: #5A5A5A; --grey-soft: #8A8A8A; --grey-line: #D8DCE2;
+    --light: #EAEEF3; --bg: #FAFAF7; --bg-warm: #F4EFE8; --black: #1A1A1A;
+    --green: #3A7D44; --green-soft: #E8F1EA;
+    --shadow: 0 2px 12px rgba(31, 58, 95, 0.06);
+    --shadow-lg: 0 8px 32px rgba(31, 58, 95, 0.12);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; color: var(--black); background: var(--bg); line-height: 1.6; font-size: 17px; }
+  h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; line-height: 1.15; color: var(--primary); }
+  a { color: var(--primary); text-decoration: none; transition: color .2s; }
+  a:hover { color: var(--accent); }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  header.site { position: sticky; top: 0; z-index: 100; background: rgba(250, 250, 247, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--light); }
+  header.site .container { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-mark { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: white; overflow: hidden; }
+  .logo-mark svg { width: 30px; height: 30px; }
+  .logo-mark img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .logo-text { display: flex; flex-direction: column; line-height: 1; }
+  .logo-text .name { font-family: 'Fraunces', serif; font-weight: 900; font-size: 22px; color: var(--primary); letter-spacing: -0.5px; }
+  .logo-text .tag { font-family: 'Fraunces', serif; font-style: italic; font-size: 12px; color: var(--accent); margin-top: 2px; }
+  nav.main { display: flex; gap: 26px; align-items: center; }
+  nav.main a { font-weight: 500; font-size: 15px; color: var(--primary); }
+  nav.main a:hover { color: var(--accent); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: var(--radius); font-weight: 600; font-size: 15px; cursor: pointer; border: none; font-family: inherit; transition: all .2s; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: var(--accent-deep); color: white; }
+  .btn-secondary { background: var(--primary); color: white; }
+  .btn-ghost { background: transparent; color: var(--primary); border: 2px solid var(--primary); padding: 9px 18px; }
+  .btn-ghost:hover { background: var(--primary); color: white; }
+
+  /* HERO COMPACT */
+  .hero { padding: 50px 0 60px; background: linear-gradient(180deg, var(--bg) 0%, var(--bg-warm) 100%); position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; right: -100px; width: 380px; height: 380px; background: radial-gradient(circle, rgba(196, 164, 55, 0.07) 0%, transparent 70%); border-radius: 50%; }
+  .hero-flex { display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; align-items: center; position: relative; z-index: 1; }
+  .hero .eyebrow { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 100px; }
+  .hero h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; letter-spacing: -1px; margin-bottom: 18px; }
+  .hero h1 em { font-style: italic; color: var(--accent); font-weight: 700; }
+  .hero p.lead { font-size: 17px; color: var(--grey); margin-bottom: 22px; line-height: 1.55; }
+  .hero p.lead strong { color: var(--primary); font-weight: 700; }
+  .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .portraits-pair { display: flex; gap: 12px; justify-content: center; }
+  .portrait-placeholder { width: 140px; height: 180px; background: linear-gradient(135deg, var(--bg-warm), #E8DCC8); border: 2px solid var(--gold); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--grey-soft); font-size: 13px; text-align: center; padding: 12px; box-shadow: var(--shadow); }
+  .portrait-placeholder svg { width: 48px; height: 48px; opacity: 0.4; margin-bottom: 8px; }
+  .portrait-placeholder strong { color: var(--primary); font-family: 'Fraunces', serif; font-weight: 700; font-size: 15px; }
+
+  section.block { padding: 64px 0; }
+  section.block.alt { background: var(--bg-warm); }
+  section.block h2.section-title { font-size: clamp(28px, 3.5vw, 38px); font-weight: 700; margin-bottom: 12px; }
+  section.block h2 .accent { color: var(--accent); font-style: italic; font-weight: 500; }
+  section.block .section-sub { color: var(--grey); font-size: 17px; margin-bottom: 36px; max-width: 720px; }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; gap: 24px; flex-wrap: wrap; }
+  .section-head > div { flex: 1; min-width: 240px; }
+  .section-head h2 { margin-bottom: 8px; }
+
+  .articles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .article-card { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: all .2s; }
+  .article-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .article-card .thumb { aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--primary), var(--primary-deep)); position: relative; overflow: hidden; }
+  .article-card.theme-budget .thumb { background: linear-gradient(135deg, #1F3A5F, #2D5285); }
+  .article-card.theme-conseil .thumb { background: linear-gradient(135deg, #2D4A6F, #1F3A5F); }
+  .article-card.theme-urba .thumb { background: linear-gradient(135deg, #C8423A, #9F2F28); }
+  .article-card .thumb svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.18; width: 80px; height: 80px; }
+  .article-card .body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+  .article-card .meta { display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--grey-soft); margin-bottom: 10px; }
+  .article-card .tag { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 100px; background: var(--light); color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+  .article-card .tag.tag-budget { background: rgba(31, 58, 95, 0.1); color: var(--primary); }
+  .article-card .tag.tag-urba { background: rgba(200, 66, 58, 0.1); color: var(--accent); }
+  .article-card h3 { font-size: 19px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+  .article-card p { color: var(--grey); font-size: 14px; flex: 1; }
+
+  /* EDITORIAL */
+  .editorial-feature { background: white; border-radius: var(--radius); padding: 40px 44px; box-shadow: var(--shadow); border-left: 5px solid var(--gold); }
+  .editorial-feature .edito-date { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; }
+  .editorial-feature h3 { font-size: clamp(22px, 2.6vw, 30px); font-weight: 700; margin-bottom: 12px; line-height: 1.2; }
+  .editorial-feature .edito-chapeau { font-family: 'Fraunces', serif; font-style: italic; font-size: 19px; color: var(--primary); margin-bottom: 18px; line-height: 1.45; }
+  .editorial-feature .edito-body { color: var(--grey); font-size: 16px; line-height: 1.7; white-space: pre-wrap; }
+  .editorial-feature .edito-sign { margin-top: 20px; font-weight: 600; color: var(--primary); font-style: italic; }
+  .editorial-history { margin-top: 28px; }
+  .editorial-history > h4 { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--grey-soft); margin-bottom: 14px; }
+  .edito-archive-item { background: white; border: 1px solid var(--light); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .edito-archive-item .arch-head { padding: 14px 20px; display: flex; gap: 14px; align-items: center; cursor: pointer; }
+  .edito-archive-item .arch-head:hover { background: var(--bg); }
+  .edito-archive-item .arch-date { font-size: 12px; color: var(--grey-soft); flex-shrink: 0; min-width: 110px; }
+  .edito-archive-item .arch-title { flex: 1; font-weight: 600; color: var(--primary); font-size: 15px; }
+  .edito-archive-item .arch-toggle { color: var(--grey-soft); transition: transform .2s; }
+  .edito-archive-item.open .arch-toggle { transform: rotate(180deg); color: var(--primary); }
+  .edito-archive-item .arch-body { display: none; padding: 0 20px 18px 20px; color: var(--grey); font-size: 15px; line-height: 1.7; white-space: pre-wrap; }
+  .edito-archive-item.open .arch-body { display: block; }
+
+  /* FORUM */
+  .ask-public-prominent { background: linear-gradient(135deg, var(--bg-warm) 0%, white 100%); padding: 36px; border-radius: var(--radius); border: 2px solid var(--gold); box-shadow: var(--shadow-lg); margin-bottom: 32px; }
+  .ask-public-prominent h3 { font-size: 24px; margin-bottom: 8px; color: var(--primary); }
+  .ask-public-prominent > p { color: var(--grey); margin-bottom: 18px; font-size: 15px; }
+  .ask-public-prominent textarea { width: 100%; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--grey-line); font-family: inherit; font-size: 15px; resize: vertical; min-height: 80px; }
+  .ask-public-prominent .row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; }
+  .ask-public-prominent input[type="text"] { padding: 11px 14px; border-radius: 8px; border: 1px solid var(--grey-line); font-family: inherit; font-size: 14px; flex: 1; min-width: 180px; }
+  .ask-public-prominent .submit-row { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .ask-public-prominent .helper { font-size: 13px; color: var(--grey-soft); }
+  .thinking { display: none; padding: 12px; background: var(--light); border-radius: 8px; margin-top: 12px; font-size: 14px; color: var(--grey); animation: pulse 1.5s infinite; }
+  .thinking.show { display: block; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .forum-banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; padding: 12px 18px; background: white; border-radius: var(--radius); border: 1px solid var(--light); font-size: 14px; color: var(--grey); }
+  .forum-banner .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  .forum-banner strong { color: var(--primary); }
+  .forum-banner .sep { color: var(--grey-line); }
+  .threads { display: flex; flex-direction: column; gap: 18px; }
+  .thread { background: white; border-radius: var(--radius); padding: 20px; border: 1px solid var(--light); }
+  .thread .question { display: flex; gap: 14px; margin-bottom: 12px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), #a08828); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; flex-shrink: 0; font-family: 'Fraunces', serif; }
+  .avatar.admin { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); }
+  .thread .meta { display: flex; gap: 10px; font-size: 13px; color: var(--grey-soft); margin-bottom: 4px; align-items: center; }
+  .thread .meta strong { color: var(--primary); font-weight: 600; }
+  .thread .body-text { color: var(--black); font-size: 15px; }
+  .reply { margin-left: 50px; padding: 14px 18px; background: var(--bg-warm); border-radius: 8px; margin-top: 10px; border-left: 3px solid var(--gold); }
+  .reply.admin { border-left-color: var(--accent); }
+  .reply .reply-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 12px; }
+  .reply .badge { font-weight: 600; padding: 3px 9px; border-radius: 100px; font-size: 10px; text-transform: uppercase; }
+  .reply.admin .badge { background: rgba(200, 66, 58, 0.1); color: var(--accent); }
+  .reply.pending .badge { background: rgba(196, 164, 55, 0.15); color: #8a721b; }
+  .forum-cta { display: flex; justify-content: center; margin-top: 24px; }
+
+  /* SECTION PRIVÉ */
+  .private-form-block { background: white; padding: 36px; border-radius: var(--radius); border: 2px solid var(--light); box-shadow: var(--shadow); max-width: 640px; margin: 0 auto; }
+  .private-form-block .badge-private { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; background: rgba(31, 58, 95, 0.08); color: var(--primary); border-radius: 100px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+  .private-form-block h3 { font-size: 22px; margin-bottom: 8px; }
+  .private-form-block .intro { color: var(--grey); font-size: 14px; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--light); }
+  .private-form-block .intro a { color: var(--accent); font-weight: 600; }
+  .private-form-block label { display: block; font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 6px; margin-top: 12px; }
+  .private-form-block input, .private-form-block textarea { width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--grey-line); font-family: inherit; font-size: 15px; }
+  .private-form-block textarea { min-height: 110px; resize: vertical; }
+  .private-form-block .actions { margin-top: 18px; }
+  .private-form-block .privacy { font-size: 12px; color: var(--grey-soft); margin-top: 12px; }
+  .private-success { display: none; background: var(--green-soft); border: 2px solid var(--green); padding: 24px; border-radius: var(--radius); text-align: center; }
+  .private-success.show { display: block; }
+  .private-success h3 { color: var(--green); margin-bottom: 8px; }
+
+  /* NEWSLETTER */
+  .newsletter { background: var(--primary); color: white; border-radius: var(--radius); padding: 56px; position: relative; overflow: hidden; }
+  .newsletter::before { content: ''; position: absolute; top: -60px; right: -60px; width: 220px; height: 220px; border: 1px solid rgba(196, 164, 55, 0.3); border-radius: 50%; }
+  .newsletter > * { position: relative; z-index: 1; }
+  .newsletter h2 { color: white; font-size: clamp(26px, 3vw, 36px); font-weight: 700; margin-bottom: 10px; max-width: 600px; }
+  .newsletter h2 em { color: var(--gold); font-style: italic; }
+  .newsletter p { color: rgba(255, 255, 255, 0.8); font-size: 16px; margin-bottom: 24px; max-width: 560px; }
+  .newsletter form { display: flex; gap: 12px; max-width: 540px; flex-wrap: wrap; }
+  .newsletter input[type="email"] { flex: 1; min-width: 220px; padding: 13px 17px; border-radius: var(--radius); border: none; font-size: 15px; font-family: inherit; }
+  .newsletter .privacy { font-size: 12px; color: rgba(255, 255, 255, 0.6); margin-top: 14px; }
+
+  footer.site { background: var(--primary-deep); color: rgba(255, 255, 255, 0.7); padding: 48px 0 24px; }
+  footer.site .container { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 36px; }
+  footer.site h4 { color: white; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 1px; }
+  footer.site p, footer.site li, footer.site a { font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+  footer.site a:hover { color: var(--gold); }
+  footer.site ul { list-style: none; }
+  footer.site .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  footer.site .brand .logo-mark { border-color: var(--gold); background: transparent; }
+  footer.site .brand-name { font-family: 'Fraunces', serif; font-weight: 900; font-size: 20px; color: white; }
+  footer.site .bottom { border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 36px; padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+
+  @media (max-width: 900px) {
+    nav.main { display: none; }
+    .articles-grid { grid-template-columns: 1fr; }
+    .reply { margin-left: 0; }
+    .newsletter { padding: 32px 24px; }
+    footer.site .container { grid-template-columns: 1fr; gap: 28px; }
+    .hero-flex { grid-template-columns: 1fr; }
+    .portraits-pair { margin-top: 16px; }
+    section.block { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="container">
+    <a href="#" class="logo" style="text-decoration:none">
+      <span class="logo-mark">
+        <img src="logo.png" alt="Le Débat Bourgeois">
+      </span>
+      <span class="logo-text">
+        <span class="name">Le Débat Bourgeois</span>
+        <span class="tag">Bourg-Charente</span>
+      </span>
+    </a>
+    <nav class="main">
+      <a href="#editorial">Éditorial</a>
+      <a href="#actus">Actualités</a>
+      <a href="#forum">Forum public</a>
+      <a href="#bibliotheque">Bibliothèque</a>
+      <a href="#prive">Question privée</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-flex">
+      <div>
+        <span class="eyebrow">Bourg-Charente</span>
+        <h1>Comprendre, questionner et <em>débattre</em> de la vie de notre commune.</h1>
+        <p class="lead">Un site de débat ouvert animé par <strong>[Prénom 1] [Nom 1]</strong> et <strong>[Prénom 2] [Nom 2]</strong>, élus de Bourg-Charente.</p>
+        <div class="ctas">
+          <a href="#forum" class="btn btn-primary">Forum public →</a>
+          <a href="#prive" class="btn btn-ghost">Question privée</a>
+        </div>
+      </div>
+      <div class="portraits-pair">
+        <div class="portrait-placeholder">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+          <strong>[Prénom 1]</strong>
+          <span>[Nom 1]</span>
+        </div>
+        <div class="portrait-placeholder">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+          <strong>[Prénom 2]</strong>
+          <span>[Nom 2]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="editorial">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">L'<span class="accent">éditorial</span></h2>
+        <p class="section-sub">Notre regard sur la vie de la commune, mis à jour régulièrement.</p>
+      </div>
+    </div>
+    <div id="editorialFeature">
+      <div style="text-align:center;padding:40px;color:var(--grey)">Chargement…</div>
+    </div>
+    <div class="editorial-history" id="editorialHistory"></div>
+  </div>
+</section>
+
+<section class="block alt" id="actus">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Dernières <span class="accent">actualités</span></h2>
+        <p class="section-sub">Nos analyses et nos prises de position : vos retours sont attendus !</p>
+      </div>
+    </div>
+    <div class="articles-grid">
+      <article class="article-card theme-conseil">
+        <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h6M9 13h6M9 17h6"/></svg></div>
+        <div class="body">
+          <div class="meta"><span class="tag">Conseil municipal</span> <span>9 mai 2026</span></div>
+          <h3>Conseil municipal du 12 mars : ce qu'il faut retenir</h3>
+          <p>Quatre délibérations votées, deux questions restées sans réponse, un budget annexe qui surprend.</p>
+        </div>
+      </article>
+      <article class="article-card theme-budget">
+        <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M3 3v18h18M7 14l3-3 4 4 5-7"/></svg></div>
+        <div class="body">
+          <div class="meta"><span class="tag tag-budget">Finances</span> <span>5 mai 2026</span></div>
+          <h3>Budget 2026 : analyse en 3 chiffres</h3>
+          <p>+12 % de fonctionnement, –8 % d'investissement, et un endettement qui grimpe.</p>
+        </div>
+      </article>
+      <article class="article-card theme-urba">
+        <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M3 21h18M5 21V11h14v10M9 21v-6h6v6M11 7h2M11 4h2"/></svg></div>
+        <div class="body">
+          <div class="meta"><span class="tag tag-urba">Urbanisme</span> <span>2 mai 2026</span></div>
+          <h3>Projet rue de la Paix : nos questions</h3>
+          <p>Coût, hauteur, stationnement, concertation. Avant le vote du 28 mai, voici les 7 questions auxquelles la majorité doit répondre.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- FORUM : zone de saisie EN PREMIER, puis dernières conversations -->
+<section class="block" id="forum">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Forum <span class="accent">public</span></h2>
+        <p class="section-sub">Une question sur la commune ? Posez-la ici. Modération sous 24h, réponse de l'équipe sous 7 jours, le tout visible par tous.</p>
+      </div>
+    </div>
+
+    <!-- ZONE 1 : POSEZ VOTRE QUESTION (en premier, mise en avant) -->
+    <div class="ask-public-prominent">
+      <h3>📩 Posez votre question publique</h3>
+      <p>Votre message est envoyé à l'équipe pour modération avant publication.</p>
+      <textarea id="publicQ" placeholder="Ex : Quel est le coût du projet de la rue de la Paix ?"></textarea>
+      <div class="row">
+        <input type="text" id="publicName" placeholder="Votre prénom ou pseudo (obligatoire)">
+      </div>
+      <div class="thinking" id="thinking"><span style="font-weight: 600; color: var(--primary);">⚡ Envoi en cours…</span></div>
+      <div id="liveAnswer"></div>
+      <div class="submit-row">
+        <span class="helper">🔒 Votre IP n'est pas stockée. Modération sous 24h.</span>
+        <button class="btn btn-primary" onclick="submitPublicQuestion()">Envoyer</button>
+      </div>
+    </div>
+
+    <!-- ZONE 2 : Dernières conversations (3 plus récentes) -->
+    <h3 style="font-size: 20px; margin-bottom: 16px; color: var(--primary);">Dernières conversations</h3>
+    <div class="forum-banner">
+      <span class="dot"></span>
+      <strong>Modération active</strong>
+      <span class="sep">·</span>
+      <span id="statQuestions">— questions reçues</span>
+      <span class="sep">·</span>
+      <span id="statRepondues">— réponses publiées</span>
+    </div>
+    <div class="threads" id="threadsContainer">
+      <div style="text-align: center; padding: 40px; color: var(--grey);">Chargement…</div>
+    </div>
+    <div class="forum-cta">
+      <a href="forum.html" class="btn btn-ghost">→ Voir tout le forum</a>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="bibliotheque">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Notre <span class="accent">bibliothèque</span></h2>
+        <p class="section-sub">Tous les documents municipaux qui comptent — délibérations, comptes rendus, budgets, projets — annotés et téléchargeables.</p>
+      </div>
+    </div>
+    <div id="documentsContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px;">
+      <div style="text-align: center; padding: 40px; color: var(--grey); grid-column: 1/-1;">Chargement…</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION QUESTION PRIVÉE : formulaire direct -->
+<section class="block" id="prive">
+  <div class="container">
+    <div class="section-head" style="text-align:center; justify-content:center;">
+      <div style="text-align:center; margin: 0 auto;">
+        <h2 class="section-title">Vos questions en mode <span class="accent">privé</span></h2>
+        <p class="section-sub" style="margin-left:auto; margin-right:auto;">Une situation personnelle, un sujet sensible, une question confidentielle ? Écrivez-nous directement, votre message ne sera jamais publié.</p>
+      </div>
+    </div>
+
+    <div class="private-form-block" id="privateFormBlock">
+      <span class="badge-private">🔒 Confidentiel · jamais publié</span>
+      <h3>Posez votre question privée</h3>
+      <p class="intro">Pour une question d'intérêt général qui pourrait profiter à tous, préférez plutôt le <a href="#forum">forum public ↑</a>. Sinon, écrivez-nous ici, nous vous répondons par email sous 7 jours.</p>
+
+      <label for="privEmail">Votre email *</label>
+      <input type="email" id="privEmail" placeholder="vous@email.fr" required>
+
+      <label for="privName">Votre prénom et nom (facultatif)</label>
+      <input type="text" id="privName" placeholder="Marie Dupont">
+
+      <label for="privQ">Votre question *</label>
+      <textarea id="privQ" placeholder="Décrivez votre situation ou votre question…"></textarea>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="submitPrivate()" style="padding: 13px 28px;">Envoyer en privé</button>
+      </div>
+      <p class="privacy">En cliquant sur Envoyer, vous acceptez que votre email soit utilisé uniquement pour vous répondre.</p>
+    </div>
+
+    <div class="private-success" id="privateSuccess" style="max-width:640px;margin:0 auto">
+      <h3>✓ Message reçu, merci !</h3>
+      <p style="color: var(--grey);">Vous recevrez une réponse à <strong id="confirmEmail">votre email</strong> sous 7 jours.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="newsletter">
+  <div class="container">
+    <div class="newsletter">
+      <h2>Une fois par mois, <em>l'essentiel</em> de la vie municipale</h2>
+      <p>Le récapitulatif des décisions, des dossiers en cours, et des questions qui ont émergé.</p>
+      <form id="newsletterForm" onsubmit="submitNewsletter(event)">
+        <input type="email" id="nlEmail" placeholder="votre@email.fr" required>
+        <button type="submit" class="btn btn-primary" style="background: var(--gold); color: var(--primary-deep);">S'abonner</button>
+      </form>
+      <div id="nlOk" style="display: none; margin-top: 14px; color: var(--gold); font-weight: 600;">✓ Inscription bien reçue.</div>
+      <p class="privacy">Désinscription en un clic depuis chaque envoi.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="container">
+    <div>
+      <div class="brand">
+        <span class="logo-mark" style="border-color:var(--gold)">
+          <img src="logo.png" alt="Le Débat Bourgeois">
+        </span>
+        <span class="brand-name">Le Débat Bourgeois</span>
+      </div>
+      <p>Site de débat ouvert animé par<br>deux élus de Bourg-Charente (Charente).</p>
+      <p style="margin-top: 12px;">contact@ledebatbourgeois.fr</p>
+    </div>
+    <div>
+      <h4>Le site</h4>
+      <ul>
+        <li><a href="#editorial">Éditorial</a></li>
+        <li><a href="#actus">Actualités</a></li>
+        <li><a href="forum.html">Forum complet</a></li>
+        <li><a href="#bibliotheque">Bibliothèque</a></li>
+        <li><a href="#prive">Question privée</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Légal</h4>
+      <ul>
+        <li><a href="#">Mentions légales</a></li>
+        <li><a href="#">Confidentialité</a></li>
+      </ul>
+    </div>
+    <div class="bottom" style="grid-column: 1 / -1;">
+      <span>© 2026 Le Débat Bourgeois · Bourg-Charente</span>
+      <span><a href="admin.html" style="color: rgba(255,255,255,0.4);">Espace administrateur</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://ezgyfrpnrwxhdiiumudx.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV6Z3lmcnBucnd4aGRpaXVtdWR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzNTg5NDcsImV4cCI6MjA5MzkzNDk0N30.VevWgUTCpNMS65YwzQ9pFQLEb9KqT5M8PDsxbUkat3k';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+window.supabase = supabase;
+console.log('Supabase initialized');
+
+function escHtml(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function timeAgo(iso) {
+  const d = new Date(iso); const sec = Math.floor((Date.now() - d.getTime()) / 1000);
+  if (sec < 60) return "à l'instant";
+  if (sec < 3600) return 'il y a ' + Math.floor(sec/60) + ' min';
+  if (sec < 86400) return 'il y a ' + Math.floor(sec/3600) + ' h';
+  const days = Math.floor(sec/86400);
+  if (days < 30) return 'il y a ' + days + ' jour' + (days>1?'s':'');
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+async function loadThreads() {
+  const container = document.getElementById('threadsContainer');
+  const { data, error } = await supabase.from('chat_messages').select('*').eq('statut', 'approuve').order('created_at', { ascending: false }).limit(3);
+  if (error) { container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--accent)">Erreur : ' + escHtml(error.message) + '</div>'; return; }
+  if (!data || data.length === 0) { container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--grey)">Aucune conversation pour le moment. Soyez la première personne à poser une question !</div>'; return; }
+  container.innerHTML = data.map(msg => {
+    const initial = msg.pseudo[0].toUpperCase();
+    let html = '<div class="thread"><div class="question"><div class="avatar">' + escHtml(initial) + '</div><div style="flex:1">';
+    html += '<div class="meta"><strong>' + escHtml(msg.pseudo) + '</strong> <span>' + timeAgo(msg.created_at) + '</span></div>';
+    html += '<div class="body-text">' + escHtml(msg.message) + '</div></div></div>';
+    if (msg.reponse_admin) {
+      html += '<div class="reply admin"><div class="reply-head"><span class="avatar admin" style="width:24px;height:24px;font-size:10px">U</span><span class="badge">Réponse · ' + escHtml(msg.reponse_par || "Équipe") + '</span><span style="color:var(--grey-soft);font-size:11px">' + timeAgo(msg.reponse_at) + '</span></div>';
+      html += '<div class="body-text">' + escHtml(msg.reponse_admin) + '</div></div>';
+    } else {
+      html += '<div class="reply pending"><div class="reply-head"><span class="badge">⏳ En attente</span></div><div class="body-text" style="color:var(--grey)">L\'équipe vous répond sous 7 jours.</div></div>';
+    }
+    html += '</div>';
+    return html;
+  }).join('');
+}
+
+async function loadStats() {
+  const { count: total } = await supabase.from('chat_messages').select('*', { count: 'exact', head: true }).eq('statut', 'approuve');
+  const { count: rep } = await supabase.from('chat_messages').select('*', { count: 'exact', head: true }).eq('statut', 'approuve').not('reponse_admin', 'is', null);
+  if (total !== null) document.getElementById('statQuestions').textContent = total + ' question' + (total>1?'s':'') + ' publiée' + (total>1?'s':'');
+  if (rep !== null) document.getElementById('statRepondues').textContent = rep + ' réponse' + (rep>1?'s':'') + ' apportée' + (rep>1?'s':'');
+}
+
+async function loadDocuments() {
+  const container = document.getElementById('documentsContainer');
+  const { data, error } = await supabase.from('documents').select('*').eq('visible', true).order('created_at', { ascending: false }).limit(12);
+  if (error) { container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--accent)">Erreur.</div>'; return; }
+  if (!data || data.length === 0) { container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--grey)">La bibliothèque sera enrichie au fil des publications. <a href="admin.html" style="color:var(--accent)">[admin]</a></div>'; return; }
+  const cats = { budget: ['Finances', '#1F3A5F'], voirie: ['Voirie', '#C8423A'], urbanisme: ['Urbanisme', '#C8423A'], comptes_rendus: ['Conseil', '#1F3A5F'], tracts: ['Tracts', '#C4A437'], general: ['Général', '#5A5A5A'] };
+  container.innerHTML = data.map(doc => {
+    const [label, color] = cats[doc.categorie] || cats.general;
+    const fileUrl = SUPABASE_URL + '/storage/v1/object/public/documents/' + doc.fichier_path;
+    return '<a href="'+fileUrl+'" target="_blank" rel="noopener" class="article-card" style="text-decoration:none;color:inherit"><div class="thumb" style="background:linear-gradient(135deg,'+color+',#142A45);aspect-ratio:3/4"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;opacity:0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6"/></svg></div><div class="body"><div class="meta"><span class="tag">'+escHtml(label)+'</span></div><h3 style="font-size:16px">' + escHtml(doc.titre) + '</h3><span style="color:var(--accent);font-weight:600;font-size:13px;margin-top:auto">📥 Télécharger →</span></div></a>';
+  }).join('');
+}
+
+window.submitPublicQuestion = async function() {
+  const q = document.getElementById('publicQ').value.trim();
+  const pseudo = document.getElementById('publicName').value.trim();
+  const live = document.getElementById('liveAnswer');
+  const thinking = document.getElementById('thinking');
+  if (pseudo.length < 2) { alert('Merci d\'indiquer un prénom (2 caractères min).'); return; }
+  if (q.length < 10) { alert('Merci de formuler une question (10 caractères min).'); return; }
+  live.innerHTML = ''; thinking.classList.add('show');
+  const { error } = await supabase.from('chat_messages').insert({ pseudo, message: q, statut: 'en_attente' });
+  thinking.classList.remove('show');
+  if (error) { live.innerHTML = '<div style="margin-top:14px;padding:14px;background:#FCE8E6;border-radius:8px;color:var(--accent)">❌ Erreur : ' + escHtml(error.message) + '</div>'; return; }
+  live.innerHTML = '<div style="margin-top:14px;padding:18px;background:var(--green-soft);border:2px solid var(--green);border-radius:8px"><strong style="color:var(--green);font-size:16px">✓ Message envoyé !</strong><div style="margin-top:6px;color:var(--grey)">Votre question sera publiée ici dès qu\'elle aura été modérée (sous 24h).</div></div>';
+  document.getElementById('publicQ').value = '';
+  document.getElementById('publicName').value = '';
+};
+
+window.submitPrivate = async function() {
+  const email = document.getElementById('privEmail').value.trim();
+  const nom = document.getElementById('privName').value.trim() || 'Anonyme';
+  const q = document.getElementById('privQ').value.trim();
+  const sujet = q.substring(0, 80);
+  if (!email || !email.includes('@')) { alert('Email invalide'); return; }
+  if (q.length < 10) { alert('Merci de formuler votre question (10 caractères min)'); return; }
+  const btn = event.target;
+  btn.disabled = true; btn.textContent = 'Envoi…';
+  const { error } = await supabase.from('questions_privees').insert({ nom, email, sujet, message: q, statut: 'nouveau' });
+  btn.disabled = false; btn.textContent = 'Envoyer en privé';
+  if (error) { alert('Erreur : ' + error.message); return; }
+  document.getElementById('confirmEmail').textContent = email;
+  document.getElementById('privateFormBlock').style.display = 'none';
+  document.getElementById('privateSuccess').classList.add('show');
+};
+
+window.submitNewsletter = async function(e) {
+  e.preventDefault();
+  const email = document.getElementById('nlEmail').value.trim();
+  if (!email || !email.includes('@')) { alert('Email invalide'); return; }
+  const { error } = await supabase.from('abonnes_newsletter').insert({ email });
+  if (error && error.code !== '23505') { alert('Erreur : ' + error.message); return; }
+  if (error && error.code === '23505') { document.getElementById('nlOk').textContent = '✓ Vous étiez déjà inscrit·e. Merci !'; }
+  document.getElementById('nlOk').style.display = 'block';
+  document.getElementById('nlEmail').value = '';
+};
+
+function fmtDate(d) {
+  return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+async function loadEditorial() {
+  const feature = document.getElementById('editorialFeature');
+  const history = document.getElementById('editorialHistory');
+  const { data, error } = await supabase.from('editoriaux').select('*').eq('publie', true).order('date_edito', { ascending: false });
+  if (error) { feature.innerHTML = '<div style="padding:30px;color:var(--accent)">Erreur : ' + escHtml(error.message) + '</div>'; return; }
+  if (!data || data.length === 0) {
+    feature.innerHTML = '<div style="padding:30px;color:var(--grey)">Le premier éditorial sera publié prochainement.</div>';
+    history.innerHTML = ''; return;
+  }
+  const latest = data[0];
+  feature.innerHTML = '<div class="editorial-feature">' +
+    '<span class="edito-date">' + escHtml(fmtDate(latest.date_edito)) + '</span>' +
+    '<h3>' + escHtml(latest.titre) + '</h3>' +
+    (latest.chapeau ? '<p class="edito-chapeau">' + escHtml(latest.chapeau) + '</p>' : '') +
+    '<div class="edito-body">' + escHtml(latest.contenu) + '</div>' +
+    (latest.auteur ? '<div class="edito-sign">— ' + escHtml(latest.auteur) + '</div>' : '') +
+    '</div>';
+
+  const past = data.slice(1);
+  if (past.length === 0) { history.innerHTML = ''; return; }
+  history.innerHTML = '<h4>Éditoriaux précédents</h4>' + past.map(e =>
+    '<div class="edito-archive-item" id="ed-' + e.id + '">' +
+      '<div class="arch-head" onclick="toggleEdito(\'' + e.id + '\')">' +
+        '<span class="arch-date">' + escHtml(fmtDate(e.date_edito)) + '</span>' +
+        '<span class="arch-title">' + escHtml(e.titre) + '</span>' +
+        '<span class="arch-toggle">▼</span>' +
+      '</div>' +
+      '<div class="arch-body">' + (e.chapeau ? escHtml(e.chapeau) + '\n\n' : '') + escHtml(e.contenu) + (e.auteur ? '\n\n— ' + escHtml(e.auteur) : '') + '</div>' +
+    '</div>'
+  ).join('');
+}
+
+window.toggleEdito = function(id) {
+  const el = document.getElementById('ed-' + id);
+  if (el) el.classList.toggle('open');
+};
+
+loadEditorial();
+loadThreads();
+loadStats();
+loadDocuments();
+</script>
+
+</body>
+</html>

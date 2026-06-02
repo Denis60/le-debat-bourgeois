@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forum public — Le Débat Bourgeois</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1F3A5F; --primary-deep: #142A45; --accent: #C8423A; --gold: #C4A437;
+    --grey: #5A5A5A; --grey-soft: #8A8A8A; --grey-line: #D8DCE2;
+    --light: #EAEEF3; --bg: #FAFAF7; --bg-warm: #F4EFE8;
+    --green: #3A7D44; --green-soft: #E8F1EA; --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; color: #1A1A1A; background: var(--bg); font-size: 15px; line-height: 1.55; }
+  h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; color: var(--primary); }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { color: var(--accent); }
+  .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+  header.site { position: sticky; top: 0; z-index: 100; background: rgba(250, 250, 247, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--light); }
+  header.site .container { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; max-width: 1200px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-mark { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; background: white; overflow: hidden; }
+  .logo-mark svg { width: 26px; height: 26px; }
+  .logo-mark img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .logo-text .name { font-family: 'Fraunces', serif; font-weight: 900; font-size: 20px; color: var(--primary); letter-spacing: -0.5px; }
+  .logo-text .tag { font-family: 'Fraunces', serif; font-style: italic; font-size: 12px; color: var(--accent); }
+  nav.main { display: flex; gap: 22px; align-items: center; }
+  nav.main a { font-weight: 500; font-size: 14px; color: var(--primary); }
+  nav.main a:hover { color: var(--accent); }
+
+  .page-head { padding: 40px 0 24px; background: linear-gradient(180deg, var(--bg) 0%, var(--bg-warm) 100%); }
+  .page-head h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 900; letter-spacing: -1px; color: var(--primary); margin-bottom: 8px; }
+  .page-head h1 em { color: var(--accent); font-style: italic; font-weight: 700; }
+  .page-head p { color: var(--grey); font-size: 16px; max-width: 720px; }
+  .breadcrumb { font-size: 13px; color: var(--grey-soft); margin-bottom: 12px; }
+  .breadcrumb a { color: var(--grey-soft); }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--light); flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .toolbar-stats { font-size: 14px; color: var(--grey); }
+  .toolbar-stats strong { color: var(--primary); }
+  .toolbar-actions { display: flex; gap: 8px; align-items: center; }
+  .btn { padding: 9px 18px; border-radius: var(--radius); font-weight: 600; font-size: 14px; cursor: pointer; border: none; font-family: inherit; transition: all .15s; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #9F2F28; color: white; }
+  .btn-ghost { background: transparent; color: var(--primary); border: 1px solid var(--grey-line); }
+  .btn-ghost:hover { border-color: var(--primary); }
+  select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--grey-line); font-family: inherit; font-size: 13px; background: white; }
+
+  .ask-mini { background: linear-gradient(135deg, var(--bg-warm) 0%, white 100%); border: 2px solid var(--gold); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; display: none; }
+  .ask-mini.show { display: block; }
+  .ask-mini h3 { font-size: 18px; margin-bottom: 8px; }
+  .ask-mini textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--grey-line); font-family: inherit; font-size: 14px; resize: vertical; min-height: 70px; }
+  .ask-mini input[type="text"] { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--grey-line); font-family: inherit; font-size: 14px; width: 280px; max-width: 100%; }
+  .ask-mini .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+
+  /* DENSE THREADS LIST */
+  .thread-dense { background: white; border: 1px solid var(--light); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; transition: border-color .15s; }
+  .thread-dense:hover { border-color: var(--grey-line); }
+  .thread-dense .head { padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .thread-dense .head:hover { background: var(--bg); }
+  .avatar-mini { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), #a08828); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; font-family: 'Fraunces', serif; flex-shrink: 0; }
+  .thread-dense .text { flex: 1; min-width: 0; }
+  .thread-dense .meta-line { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--grey-soft); margin-bottom: 3px; flex-wrap: wrap; }
+  .thread-dense .meta-line strong { color: var(--primary); font-weight: 600; }
+  .thread-dense .question-text { font-size: 14px; color: #1A1A1A; line-height: 1.5; }
+  .thread-dense .badges { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .badge-mini { font-size: 10px; padding: 2px 8px; border-radius: 100px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .badge-mini.repondu { background: var(--green-soft); color: var(--green); }
+  .badge-mini.attente { background: rgba(196,164,55,0.2); color: #8a721b; }
+
+  .thread-dense .reply-block { display: none; padding: 0 16px 14px 60px; }
+  .thread-dense.open .reply-block { display: block; }
+  .thread-dense .reply-mini { background: var(--bg-warm); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 6px; font-size: 13px; line-height: 1.55; }
+  .thread-dense .reply-mini .head-mini { font-size: 11px; color: var(--grey-soft); margin-bottom: 4px; }
+  .thread-dense .reply-mini .head-mini strong { color: var(--accent); font-weight: 600; }
+  .thread-dense .pending-mini { background: rgba(196,164,55,0.08); border-left: 3px solid var(--gold); padding: 10px 14px; border-radius: 6px; font-size: 13px; color: var(--grey); font-style: italic; }
+  .thread-dense .toggle { font-size: 18px; color: var(--grey-soft); transition: transform .2s; flex-shrink: 0; }
+  .thread-dense.open .toggle { transform: rotate(180deg); color: var(--primary); }
+
+  .empty-state { text-align: center; padding: 60px 24px; color: var(--grey); }
+
+  footer.site { background: var(--primary-deep); color: rgba(255, 255, 255, 0.7); padding: 32px 0 20px; margin-top: 48px; font-size: 13px; }
+  footer.site .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; max-width: 1200px; }
+  footer.site a { color: rgba(255,255,255,0.6); }
+  footer.site a:hover { color: var(--gold); }
+
+  @media (max-width: 700px) {
+    nav.main { display: none; }
+    .thread-dense .reply-block { padding-left: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="container">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">
+        <img src="logo.png" alt="Le Débat Bourgeois">
+      </span>
+      <span class="logo-text">
+        <span class="name">Le Débat Bourgeois</span>
+        <span class="tag">Bourg-Charente</span>
+      </span>
+    </a>
+    <nav class="main">
+      <a href="index.html#editorial">Éditorial</a>
+      <a href="index.html#actus">Actualités</a>
+      <a href="forum.html" style="color:var(--accent)">Forum public</a>
+      <a href="index.html#bibliotheque">Bibliothèque</a>
+      <a href="index.html#prive">Question privée</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Accueil</a> › Forum public</div>
+    <h1>Forum <em>public</em></h1>
+    <p>Toutes les questions des habitants et nos réponses, dans l'ordre antéchronologique. Une conversation par ligne — clique pour déplier la réponse.</p>
+  </div>
+</section>
+
+<section style="padding: 24px 0 64px;">
+  <div class="container">
+    <div class="toolbar">
+      <div class="toolbar-stats" id="toolbarStats">Chargement…</div>
+      <div class="toolbar-actions">
+        <select id="filterStatus" onchange="render()">
+          <option value="all">Toutes les conversations</option>
+          <option value="repondu">Avec réponse</option>
+          <option value="attente">En attente de réponse</option>
+        </select>
+        <button class="btn btn-primary" onclick="toggleAsk()">📩 Poser une question</button>
+      </div>
+    </div>
+
+    <div class="ask-mini" id="askBox">
+      <h3>Poser une question publique</h3>
+      <p style="color: var(--grey); font-size: 13px; margin-bottom: 10px;">Modération sous 24h, réponse de l'équipe sous 7 jours.</p>
+      <textarea id="publicQ" placeholder="Votre question…"></textarea>
+      <div class="row">
+        <input type="text" id="publicName" placeholder="Votre prénom ou pseudo">
+        <button class="btn btn-primary" onclick="submitPublicQuestion()">Envoyer</button>
+        <button class="btn btn-ghost" onclick="toggleAsk()">Annuler</button>
+      </div>
+      <div id="liveAnswer"></div>
+    </div>
+
+    <div id="threadsContainer">
+      <div class="empty-state">Chargement…</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="container">
+    <span>© 2026 Le Débat Bourgeois · Bourg-Charente</span>
+    <span><a href="index.html">← Retour à l'accueil</a> · <a href="admin.html">Admin</a></span>
+  </div>
+</footer>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://ezgyfrpnrwxhdiiumudx.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV6Z3lmcnBucnd4aGRpaXVtdWR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzNTg5NDcsImV4cCI6MjA5MzkzNDk0N30.VevWgUTCpNMS65YwzQ9pFQLEb9KqT5M8PDsxbUkat3k';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+window.supabase = supabase;
+let allThreads = [];
+
+function escHtml(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function timeAgo(iso) {
+  const d = new Date(iso); const sec = Math.floor((Date.now() - d.getTime()) / 1000);
+  if (sec < 60) return "à l'instant";
+  if (sec < 3600) return 'il y a ' + Math.floor(sec/60) + ' min';
+  if (sec < 86400) return 'il y a ' + Math.floor(sec/3600) + ' h';
+  const days = Math.floor(sec/86400);
+  if (days < 30) return 'il y a ' + days + ' j';
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+async function loadAll() {
+  const { data, error } = await supabase.from('chat_messages').select('*').eq('statut', 'approuve').order('created_at', { ascending: false });
+  if (error) { document.getElementById('threadsContainer').innerHTML = '<div class="empty-state" style="color:var(--accent)">Erreur : ' + escHtml(error.message) + '</div>'; return; }
+  allThreads = data || [];
+  const total = allThreads.length;
+  const rep = allThreads.filter(t => t.reponse_admin).length;
+  document.getElementById('toolbarStats').innerHTML = '<strong>' + total + '</strong> conversation' + (total>1?'s':'') + ' · <strong>' + rep + '</strong> avec réponse';
+  render();
+}
+
+window.render = function() {
+  const filter = document.getElementById('filterStatus').value;
+  let threads = allThreads;
+  if (filter === 'repondu') threads = threads.filter(t => t.reponse_admin);
+  else if (filter === 'attente') threads = threads.filter(t => !t.reponse_admin);
+
+  const container = document.getElementById('threadsContainer');
+  if (threads.length === 0) { container.innerHTML = '<div class="empty-state">Aucune conversation à afficher.</div>'; return; }
+
+  container.innerHTML = threads.map(msg => {
+    const initial = msg.pseudo[0].toUpperCase();
+    const hasReply = !!msg.reponse_admin;
+    let html = '<div class="thread-dense" id="t-' + msg.id + '">';
+    html += '<div class="head" onclick="toggle(\'' + msg.id + '\')">';
+    html += '<div class="avatar-mini">' + escHtml(initial) + '</div>';
+    html += '<div class="text">';
+    html += '<div class="meta-line"><strong>' + escHtml(msg.pseudo) + '</strong> · ' + timeAgo(msg.created_at) + '</div>';
+    html += '<div class="question-text">' + escHtml(msg.message) + '</div>';
+    html += '</div>';
+    html += '<div class="badges">';
+    if (hasReply) html += '<span class="badge-mini repondu">✓ Répondu</span>';
+    else html += '<span class="badge-mini attente">⏳ Attente</span>';
+    html += '<span class="toggle">▼</span>';
+    html += '</div>';
+    html += '</div>';
+    html += '<div class="reply-block">';
+    if (hasReply) {
+      html += '<div class="reply-mini"><div class="head-mini"><strong>Réponse · ' + escHtml(msg.reponse_par || "L'équipe Le Débat Bourgeois") + '</strong> · ' + timeAgo(msg.reponse_at) + '</div>' + escHtml(msg.reponse_admin) + '</div>';
+    } else {
+      html += '<div class="pending-mini">L\'équipe vous répond sous 7 jours.</div>';
+    }
+    html += '</div></div>';
+    return html;
+  }).join('');
+};
+
+window.toggle = function(id) {
+  const el = document.getElementById('t-' + id);
+  if (el) el.classList.toggle('open');
+};
+
+window.toggleAsk = function() { document.getElementById('askBox').classList.toggle('show'); };
+
+window.submitPublicQuestion = async function() {
+  const q = document.getElementById('publicQ').value.trim();
+  const pseudo = document.getElementById('publicName').value.trim();
+  const live = document.getElementById('liveAnswer');
+  if (pseudo.length < 2) { alert('Prénom requis (2 caractères min)'); return; }
+  if (q.length < 10) { alert('Question trop courte (10 caractères min)'); return; }
+  const { error } = await supabase.from('chat_messages').insert({ pseudo, message: q, statut: 'en_attente' });
+  if (error) { live.innerHTML = '<div style="margin-top:12px;color:var(--accent)">❌ ' + escHtml(error.message) + '</div>'; return; }
+  live.innerHTML = '<div style="margin-top:12px;padding:14px;background:var(--green-soft);border-radius:8px;color:var(--green);font-weight:600">✓ Message envoyé ! Sera publié après modération (24h).</div>';
+  document.getElementById('publicQ').value = '';
+  document.getElementById('publicName').value = '';
+};
+
+loadAll();
+</script>
+
+</body>
+</html>

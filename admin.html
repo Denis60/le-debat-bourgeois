@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Le Débat Bourgeois</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --primary: #1F3A5F; --primary-deep: #142A45; --accent: #C8423A; --gold: #C4A437; --grey: #5A5A5A; --grey-soft: #8A8A8A; --grey-line: #D8DCE2; --light: #EAEEF3; --bg: #FAFAF7; --bg-warm: #F4EFE8; --green: #3A7D44; --green-soft: #E8F1EA; --radius: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; color: #1A1A1A; background: var(--bg); font-size: 15px; line-height: 1.55; }
+  h1, h2, h3 { font-family: 'Fraunces', serif; color: var(--primary); }
+  a { color: var(--primary); text-decoration: none; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  header.admin { background: var(--primary-deep); color: white; padding: 18px 0; }
+  header.admin .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  header.admin h1 { color: white; font-size: 22px; font-weight: 700; }
+  header.admin .badge { font-size: 12px; padding: 4px 12px; background: var(--gold); color: var(--primary-deep); border-radius: 100px; font-weight: 600; margin-left: 12px; text-transform: uppercase; }
+  header.admin .right { display: flex; gap: 12px; align-items: center; font-size: 14px; color: rgba(255,255,255,0.8); }
+  header.admin a.logout { color: var(--gold); cursor: pointer; }
+  .tabs { display: flex; gap: 4px; background: white; border-bottom: 2px solid var(--light); padding: 0 24px; max-width: 1100px; margin: 0 auto; flex-wrap: wrap; }
+  .tab { padding: 16px 22px; cursor: pointer; font-weight: 600; color: var(--grey); border-bottom: 3px solid transparent; margin-bottom: -2px; display: flex; align-items: center; gap: 8px; }
+  .tab.active { color: var(--primary); border-bottom-color: var(--accent); }
+  .tab .count { background: var(--accent); color: white; font-size: 12px; padding: 2px 8px; border-radius: 100px; font-weight: 700; }
+  .tab .count.zero { background: var(--grey-line); color: var(--grey); }
+  main { padding: 32px 0 64px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: white; border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; border: 1px solid var(--light); }
+  .card .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 16px; flex-wrap: wrap; }
+  .card .head .meta { font-size: 13px; color: var(--grey-soft); }
+  .card .head .meta strong { color: var(--primary); }
+  .card .body { font-size: 15px; line-height: 1.6; padding: 12px 0; }
+  .card .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--light); }
+  .card.attente { border-left: 3px solid var(--gold); }
+  .card.approuve { border-left: 3px solid var(--green); }
+  .card.repondu { border-left: 3px solid var(--green); }
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 100px; font-weight: 600; text-transform: uppercase; }
+  .badge.attente { background: rgba(196,164,55,0.18); color: #8a721b; }
+  .badge.approuve { background: var(--green-soft); color: var(--green); }
+  .badge.nouveau { background: rgba(31,58,95,0.1); color: var(--primary); }
+  .badge.lu { background: var(--light); color: var(--grey); }
+  .badge.repondu { background: var(--green-soft); color: var(--green); }
+  .btn { padding: 8px 16px; border-radius: var(--radius); font-weight: 600; font-size: 14px; cursor: pointer; border: none; font-family: inherit; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-success { background: var(--green); color: white; }
+  .btn-danger { background: var(--accent); color: white; }
+  .btn-ghost { background: transparent; color: var(--primary); border: 1px solid var(--grey-line); }
+  textarea, input[type=text], input[type=email], input[type=file], select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--grey-line); font-family: inherit; font-size: 14px; }
+  textarea { min-height: 90px; resize: vertical; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 6px; margin-top: 12px; }
+  .reply-zone { margin-top: 12px; padding: 16px; background: var(--bg-warm); border-radius: 8px; }
+  .reply-zone label { margin-top: 0; }
+  .login-wrap { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .login-box { background: white; border-radius: var(--radius); padding: 48px; max-width: 440px; width: 100%; box-shadow: 0 8px 32px rgba(31,58,95,0.12); }
+  .login-box h2 { font-size: 26px; margin-bottom: 8px; font-weight: 700; }
+  .login-box p { color: var(--grey); margin-bottom: 24px; }
+  .login-box .info { padding: 14px; background: var(--bg-warm); border-radius: 8px; font-size: 13px; color: var(--grey); margin-top: 16px; }
+  .empty { text-align: center; padding: 60px 24px; color: var(--grey); }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <h2>Espace administrateur</h2>
+    <p>Connexion réservée à l'équipe d'animation du site.</p>
+    <label for="loginEmail">Votre email</label>
+    <input type="email" id="loginEmail" placeholder="denis.oblin@gmail.com">
+    <button class="btn btn-primary" style="margin-top:16px;width:100%;padding:12px" onclick="sendMagicLink()">Recevoir le lien de connexion</button>
+    <div class="info" id="loginInfo">Vous recevrez un lien de connexion par email. Cliquez dessus pour accéder à l'administration.</div>
+  </div>
+</div>
+
+<div id="adminInterface" style="display:none">
+  <header class="admin">
+    <div class="container">
+      <h1>Le Débat Bourgeois <span class="badge">Administration</span></h1>
+      <div class="right">
+        Connecté : <strong id="userEmail" style="color:white"></strong>
+        <a class="logout" onclick="logout()">Déconnexion</a>
+        <a href="index.html" style="color:rgba(255,255,255,0.7)">↗ Voir le site</a>
+      </div>
+    </div>
+  </header>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab(event, 'editorial')">📝 Éditorial</div>
+    <div class="tab" onclick="showTab(event, 'moderation')">💬 Modération <span class="count zero" id="countModeration">0</span></div>
+    <div class="tab" onclick="showTab(event, 'questions')">🔒 Questions privées <span class="count zero" id="countQuestions">0</span></div>
+    <div class="tab" onclick="showTab(event, 'newsletter')">✉️ Abonnés <span class="count zero" id="countNewsletter">0</span></div>
+    <div class="tab" onclick="showTab(event, 'documents')">📚 Bibliothèque</div>
+  </div>
+  <main>
+    <div class="container">
+      <div class="panel active" id="panel-editorial">
+        <h2 style="margin-bottom:16px;font-size:22px">Éditorial</h2>
+        <div class="card">
+          <h3 style="font-size:18px;margin-bottom:4px" id="editoFormTitle">Rédiger un nouvel éditorial</h3>
+          <p style="color:var(--grey);font-size:13px;margin-bottom:8px">L'éditorial le plus récent (parmi les publiés) s'affiche en tête du site ; les précédents passent dans l'historique.</p>
+          <input type="hidden" id="editoId">
+          <label>Date de l'éditorial</label>
+          <input type="text" id="editoDate" placeholder="AAAA-MM-JJ (laisser vide = aujourd'hui)">
+          <label>Titre</label>
+          <input type="text" id="editoTitre" placeholder="Le titre de l'éditorial">
+          <label>Chapeau (accroche en italique, facultatif)</label>
+          <textarea id="editoChapeau" style="min-height:60px"></textarea>
+          <label>Contenu</label>
+          <textarea id="editoContenu" style="min-height:200px" placeholder="Le corps de l'éditorial. Sautez une ligne pour séparer les paragraphes."></textarea>
+          <label>Signature (facultatif)</label>
+          <input type="text" id="editoAuteur" placeholder="Les deux élus">
+          <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500"><input type="checkbox" id="editoPublie" checked style="width:auto"> Publié (visible sur le site)</label>
+            <button class="btn btn-primary" onclick="saveEditorial()">💾 Enregistrer</button>
+            <button class="btn btn-ghost" id="editoCancelBtn" style="display:none" onclick="resetEditoForm()">Annuler la modification</button>
+          </div>
+        </div>
+        <h3 style="font-size:18px;margin:24px 0 12px">Éditoriaux</h3>
+        <div id="editoriauxList"><p style="color:var(--grey)">Chargement…</p></div>
+      </div>
+      <div class="panel" id="panel-moderation">
+        <h2 style="margin-bottom:16px;font-size:22px">Messages en attente</h2>
+        <div id="moderationList"><p style="color:var(--grey)">Chargement…</p></div>
+        <h2 style="margin:32px 0 16px;font-size:22px">Messages publiés</h2>
+        <div id="approvedList"></div>
+      </div>
+      <div class="panel" id="panel-questions">
+        <h2 style="margin-bottom:16px;font-size:22px">Questions privées reçues</h2>
+        <div id="questionsList"><p style="color:var(--grey)">Chargement…</p></div>
+      </div>
+      <div class="panel" id="panel-newsletter">
+        <h2 style="margin-bottom:16px;font-size:22px">Abonnés newsletter</h2>
+        <div style="margin-bottom:16px"><button class="btn btn-ghost" onclick="exportNewsletter()">📥 Exporter en CSV</button></div>
+        <div id="newsletterList"><p style="color:var(--grey)">Chargement…</p></div>
+      </div>
+      <div class="panel" id="panel-documents">
+        <h2 style="margin-bottom:16px;font-size:22px">Bibliothèque</h2>
+        <div class="card">
+          <h3 style="font-size:18px;margin-bottom:12px">Ajouter un document</h3>
+          <label>Fichier (PDF, JPG, PNG · max 20 Mo)</label>
+          <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png">
+          <label>Titre</label>
+          <input type="text" id="docTitre" placeholder="Délibération n°2026-018">
+          <label>Catégorie</label>
+          <select id="docCategorie">
+            <option value="general">Général</option>
+            <option value="budget">Finances</option>
+            <option value="voirie">Voirie</option>
+            <option value="urbanisme">Urbanisme</option>
+            <option value="comptes_rendus">Comptes rendus</option>
+            <option value="tracts">Tracts</option>
+          </select>
+          <label>Description (facultatif)</label>
+          <textarea id="docDescription"></textarea>
+          <button class="btn btn-primary" style="margin-top:16px" onclick="uploadDocument()">📤 Publier</button>
+        </div>
+        <h3 style="font-size:18px;margin:24px 0 12px">Documents en ligne</h3>
+        <div id="documentsList"><p style="color:var(--grey)">Chargement…</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = 'https://ezgyfrpnrwxhdiiumudx.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV6Z3lmcnBucnd4aGRpaXVtdWR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzNTg5NDcsImV4cCI6MjA5MzkzNDk0N30.VevWgUTCpNMS65YwzQ9pFQLEb9KqT5M8PDsxbUkat3k';
+const ADMIN_EMAIL = 'denis.oblin@gmail.com';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+window.supabase = supabase;
+console.log('Admin Supabase client initialized');
+
+function escHtml(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(iso) { return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+
+window.sendMagicLink = async function() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const info = document.getElementById('loginInfo');
+  console.log('sendMagicLink called with email:', email);
+  if (!email) { alert('Email requis'); return; }
+  if (email !== ADMIN_EMAIL) {
+    info.innerHTML = '⚠️ Cet email n\'est pas autorisé. Seul ' + ADMIN_EMAIL + ' peut accéder.';
+    info.style.background = '#FCE8E6'; info.style.color = 'var(--accent)';
+    return;
+  }
+  info.innerHTML = '⏳ Envoi en cours…';
+  info.style.background = 'var(--bg-warm)'; info.style.color = 'var(--grey)';
+  try {
+    const { data, error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href } });
+    console.log('signInWithOtp result:', { data, error });
+    if (error) {
+      info.innerHTML = '❌ Erreur : ' + escHtml(error.message);
+      info.style.background = '#FCE8E6'; info.style.color = 'var(--accent)';
+      return;
+    }
+    info.innerHTML = '✓ Email envoyé à <strong>' + escHtml(email) + '</strong>. Cliquez sur le lien dans le mail (vérifiez aussi les spams).';
+    info.style.background = 'var(--green-soft)'; info.style.color = 'var(--green)';
+  } catch (e) {
+    console.error('sendMagicLink exception:', e);
+    info.innerHTML = '❌ Exception : ' + escHtml(String(e));
+    info.style.background = '#FCE8E6'; info.style.color = 'var(--accent)';
+  }
+};
+
+window.logout = async function() { await supabase.auth.signOut(); location.reload(); };
+
+async function checkAuth() {
+  const { data: { session } } = await supabase.auth.getSession();
+  console.log('checkAuth session:', session?.user?.email);
+  if (session && session.user.email === ADMIN_EMAIL) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminInterface').style.display = 'block';
+    document.getElementById('userEmail').textContent = session.user.email;
+    loadAll();
+  } else if (session) { alert('Cet email n\'est pas autorisé.'); await supabase.auth.signOut(); }
+}
+
+window.showTab = function(e, name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  e.target.closest('.tab').classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+};
+
+async function loadAll() { loadEditoriaux(); loadModeration(); loadQuestions(); loadNewsletter(); loadDocuments(); }
+
+function fmtJour(d) { return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
+
+let allEditos = [];
+async function loadEditoriaux() {
+  const { data, error } = await supabase.from('editoriaux').select('*').order('date_edito', { ascending: false });
+  const list = document.getElementById('editoriauxList');
+  if (error) { list.innerHTML = '<p style="color:var(--accent)">Erreur : ' + escHtml(error.message) + '</p>'; return; }
+  allEditos = data || [];
+  if (allEditos.length === 0) { list.innerHTML = '<p style="color:var(--grey)">Aucun éditorial pour le moment.</p>'; return; }
+  const firstPublishedIdx = allEditos.findIndex(x => x.publie);
+  list.innerHTML = allEditos.map((e, i) => {
+    const enTete = e.publie && i === firstPublishedIdx;
+    return '<div class="card ' + (e.publie ? 'approuve' : '') + '">' +
+      '<div class="head"><div class="meta"><strong>' + escHtml(e.titre) + '</strong> · ' + fmtJour(e.date_edito) + '</div>' +
+      '<span class="badge ' + (e.publie ? 'approuve' : 'lu') + '">' + (e.publie ? (enTete ? 'En tête du site' : 'Publié') : 'Brouillon') + '</span></div>' +
+      (e.chapeau ? '<div class="body" style="font-style:italic;color:var(--primary)">' + escHtml(e.chapeau) + '</div>' : '') +
+      '<div class="body" style="white-space:pre-wrap">' + escHtml(e.contenu.length > 280 ? e.contenu.slice(0, 280) + '…' : e.contenu) + '</div>' +
+      '<div class="actions">' +
+        '<button class="btn btn-ghost" onclick="editEditorial(\'' + e.id + '\')">✏️ Modifier</button>' +
+        '<button class="btn ' + (e.publie ? 'btn-ghost' : 'btn-success') + '" onclick="togglePublishEditorial(\'' + e.id + '\',' + (!e.publie) + ')">' + (e.publie ? '🙈 Dépublier' : '✓ Publier') + '</button>' +
+        '<button class="btn btn-danger" onclick="deleteEditorial(\'' + e.id + '\')">🗑</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+window.resetEditoForm = function() {
+  document.getElementById('editoId').value = '';
+  document.getElementById('editoDate').value = '';
+  document.getElementById('editoTitre').value = '';
+  document.getElementById('editoChapeau').value = '';
+  document.getElementById('editoContenu').value = '';
+  document.getElementById('editoAuteur').value = '';
+  document.getElementById('editoPublie').checked = true;
+  document.getElementById('editoFormTitle').textContent = 'Rédiger un nouvel éditorial';
+  document.getElementById('editoCancelBtn').style.display = 'none';
+};
+
+window.editEditorial = function(id) {
+  const e = allEditos.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('editoId').value = e.id;
+  document.getElementById('editoDate').value = e.date_edito || '';
+  document.getElementById('editoTitre').value = e.titre || '';
+  document.getElementById('editoChapeau').value = e.chapeau || '';
+  document.getElementById('editoContenu').value = e.contenu || '';
+  document.getElementById('editoAuteur').value = e.auteur || '';
+  document.getElementById('editoPublie').checked = !!e.publie;
+  document.getElementById('editoFormTitle').textContent = 'Modifier l\'éditorial';
+  document.getElementById('editoCancelBtn').style.display = 'inline-block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.saveEditorial = async function() {
+  const id = document.getElementById('editoId').value;
+  const titre = document.getElementById('editoTitre').value.trim();
+  const contenu = document.getElementById('editoContenu').value.trim();
+  const chapeau = document.getElementById('editoChapeau').value.trim() || null;
+  const auteur = document.getElementById('editoAuteur').value.trim() || null;
+  const publie = document.getElementById('editoPublie').checked;
+  let dateStr = document.getElementById('editoDate').value.trim();
+  if (titre.length < 2) { alert('Titre requis'); return; }
+  if (contenu.length < 2) { alert('Contenu requis'); return; }
+  if (!dateStr) dateStr = new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) { alert('Date au format AAAA-MM-JJ'); return; }
+  const payload = { titre, contenu, chapeau, auteur, date_edito: dateStr, publie };
+  let error;
+  if (id) { ({ error } = await supabase.from('editoriaux').update(payload).eq('id', id)); }
+  else { ({ error } = await supabase.from('editoriaux').insert(payload)); }
+  if (error) { alert('Erreur : ' + error.message); return; }
+  resetEditoForm();
+  alert('✓ Éditorial enregistré');
+  loadEditoriaux();
+};
+
+window.togglePublishEditorial = async function(id, publie) {
+  const { error } = await supabase.from('editoriaux').update({ publie }).eq('id', id);
+  if (error) { alert('Erreur : ' + error.message); return; }
+  loadEditoriaux();
+};
+
+window.deleteEditorial = async function(id) {
+  if (!confirm('Supprimer définitivement cet éditorial ?')) return;
+  const { error } = await supabase.from('editoriaux').delete().eq('id', id);
+  if (error) { alert('Erreur : ' + error.message); return; }
+  loadEditoriaux();
+};
+
+async function loadModeration() {
+  const { data: a } = await supabase.from('chat_messages').select('*').eq('statut', 'en_attente').order('created_at', { ascending: false });
+  document.getElementById('countModeration').textContent = (a||[]).length;
+  document.getElementById('countModeration').classList.toggle('zero', !a || a.length === 0);
+  const list = document.getElementById('moderationList');
+  if (!a || a.length === 0) { list.innerHTML = '<div class="empty"><h3 style="color:var(--grey)">✓ Aucun message en attente</h3></div>'; }
+  else {
+    list.innerHTML = a.map(m => '<div class="card attente"><div class="head"><div class="meta"><strong>' + escHtml(m.pseudo) + '</strong> · ' + fmt(m.created_at) + '</div><span class="badge attente">En attente</span></div><div class="body">' + escHtml(m.message) + '</div><div class="reply-zone"><label>Réponse (facultative)</label><textarea id="r-' + m.id + '" placeholder="Bonjour ' + escHtml(m.pseudo) + '…"></textarea></div><div class="actions"><button class="btn btn-success" onclick="approveMessage(\'' + m.id + '\')">✓ Approuver</button><button class="btn btn-danger" onclick="rejectMessage(\'' + m.id + '\')">✗ Rejeter</button></div></div>').join('');
+  }
+  const { data: ap } = await supabase.from('chat_messages').select('*').eq('statut', 'approuve').order('created_at', { ascending: false }).limit(20);
+  const apList = document.getElementById('approvedList');
+  if (!ap || ap.length === 0) { apList.innerHTML = '<p style="color:var(--grey)">Aucun message publié.</p>'; }
+  else {
+    apList.innerHTML = ap.map(m => '<div class="card approuve"><div class="head"><div class="meta"><strong>' + escHtml(m.pseudo) + '</strong> · ' + fmt(m.created_at) + '</div><span class="badge approuve">Publié</span></div><div class="body">' + escHtml(m.message) + '</div>' + (m.reponse_admin ? '<div class="reply-zone" style="background:var(--green-soft);border-left:3px solid var(--green)"><strong style="color:var(--green)">↳ Réponse :</strong><div style="margin-top:6px">' + escHtml(m.reponse_admin) + '</div></div>' : '<div class="reply-zone"><label>Ajouter une réponse</label><textarea id="late-' + m.id + '"></textarea><button class="btn btn-primary" style="margin-top:8px" onclick="addLateReply(\'' + m.id + '\')">Publier</button></div>') + '</div>').join('');
+  }
+}
+
+window.approveMessage = async function(id) {
+  const r = document.getElementById('r-' + id).value.trim();
+  const u = { statut: 'approuve' };
+  if (r) { u.reponse_admin = r; u.reponse_par = "L'équipe Le Débat Bourgeois"; u.reponse_at = new Date().toISOString(); }
+  const { error } = await supabase.from('chat_messages').update(u).eq('id', id);
+  if (error) { alert('Erreur : ' + error.message); return; }
+  loadModeration();
+};
+window.rejectMessage = async function(id) {
+  if (!confirm('Rejeter ce message ?')) return;
+  const { error } = await supabase.from('chat_messages').update({ statut: 'rejete' }).eq('id', id);
+  if (error) { alert('Erreur : ' + error.message); return; }
+  loadModeration();
+};
+window.addLateReply = async function(id) {
+  const r = document.getElementById('late-' + id).value.trim();
+  if (r.length < 5) { alert('Réponse trop courte'); return; }
+  const { error } = await supabase.from('chat_messages').update({ reponse_admin: r, reponse_par: "L'équipe Le Débat Bourgeois", reponse_at: new Date().toISOString() }).eq('id', id);
+  if (error) { alert('Erreur : ' + error.message); return; }
+  loadModeration();
+};
+
+async function loadQuestions() {
+  const { data } = await supabase.from('questions_privees').select('*').order('created_at', { ascending: false });
+  const n = (data||[]).filter(q => q.statut === 'nouveau').length;
+  document.getElementById('countQuestions').textContent = n;
+  document.getElementById('countQuestions').classList.toggle('zero', n === 0);
+  const list = document.getElementById('questionsList');
+  if (!data || data.length === 0) { list.innerHTML = '<div class="empty"><h3 style="color:var(--grey)">Aucune question privée</h3></div>'; return; }
+  list.innerHTML = data.map(q => '<div class="card ' + (q.statut === 'nouveau' ? 'attente' : (q.statut === 'repondu' ? 'repondu' : '')) + '"><div class="head"><div class="meta"><strong>' + escHtml(q.nom) + '</strong> &lt;<a href="mailto:' + escHtml(q.email) + '">' + escHtml(q.email) + '</a>&gt; · ' + fmt(q.created_at) + '</div><span class="badge ' + q.statut + '">' + q.statut + '</span></div><div class="body"><strong>' + escHtml(q.sujet) + '</strong><br>' + escHtml(q.message) + '</div><div class="actions"><a class="btn btn-primary" href="mailto:' + escHtml(q.email) + '?subject=' + encodeURIComponent('Re: ' + q.sujet) + '">✉️ Répondre</a>' + (q.statut !== 'repondu' ? '<button class="btn btn-success" onclick="markReplied(\'' + q.id + '\')">Marquer comme répondu</button>' : '') + '</div></div>').join('');
+}
+window.markReplied = async function(id) {
+  const { error } = await supabase.from('questions_privees').update({ statut: 'repondu', reponse_at: new Date().toISOString() }).eq('id', id);
+  if (error) { alert('Erreur : ' + error.message); return; }
+  loadQuestions();
+};
+
+async function loadNewsletter() {
+  const { data } = await supabase.from('abonnes_newsletter').select('*').is('desinscrit_at', null).order('created_at', { ascending: false });
+  document.getElementById('countNewsletter').textContent = (data||[]).length;
+  document.getElementById('countNewsletter').classList.toggle('zero', !data || data.length === 0);
+  const list = document.getElementById('newsletterList');
+  if (!data || data.length === 0) { list.innerHTML = '<div class="empty"><h3 style="color:var(--grey)">Aucun abonné</h3></div>'; return; }
+  list.innerHTML = '<div class="card"><table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:2px solid var(--light)"><th style="text-align:left;padding:8px">Email</th><th style="text-align:left;padding:8px">Inscrit le</th></tr></thead><tbody>' + data.map(a => '<tr style="border-bottom:1px solid var(--light)"><td style="padding:8px"><a href="mailto:' + escHtml(a.email) + '">' + escHtml(a.email) + '</a></td><td style="padding:8px;color:var(--grey)">' + fmt(a.created_at) + '</td></tr>').join('') + '</tbody></table></div>';
+}
+window.exportNewsletter = async function() {
+  const { data } = await supabase.from('abonnes_newsletter').select('email,prenom,created_at').is('desinscrit_at', null);
+  if (!data || data.length === 0) { alert('Aucun abonné'); return; }
+  const csv = 'email,prenom,inscrit_le\n' + data.map(a => '"' + a.email + '","' + (a.prenom||'') + '","' + a.created_at + '"').join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'abonnes-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+};
+
+async function loadDocuments() {
+  const { data } = await supabase.from('documents').select('*').order('created_at', { ascending: false });
+  const list = document.getElementById('documentsList');
+  if (!data || data.length === 0) { list.innerHTML = '<p style="color:var(--grey)">Aucun document publié.</p>'; return; }
+  list.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">' + data.map(d => {
+    const url = SUPABASE_URL + '/storage/v1/object/public/documents/' + d.fichier_path;
+    return '<div class="card" style="margin-bottom:0"><div style="font-size:12px;color:var(--grey-soft);margin-bottom:6px">' + escHtml(d.categorie) + ' · ' + fmt(d.created_at) + '</div><h4 style="font-size:16px;color:var(--primary);font-family:Fraunces,serif;margin-bottom:12px">' + escHtml(d.titre) + '</h4><div style="display:flex;gap:6px"><a class="btn btn-ghost" href="' + url + '" target="_blank">👁 Voir</a><button class="btn btn-danger" onclick="deleteDocument(\'' + d.id + '\', \'' + escHtml(d.fichier_path) + '\')">🗑</button></div></div>';
+  }).join('') + '</div>';
+}
+window.uploadDocument = async function() {
+  const file = document.getElementById('docFile').files[0];
+  const titre = document.getElementById('docTitre').value.trim();
+  const categorie = document.getElementById('docCategorie').value;
+  const description = document.getElementById('docDescription').value.trim();
+  if (!file) { alert('Sélectionnez un fichier'); return; }
+  if (!titre || titre.length < 2) { alert('Titre requis'); return; }
+  if (file.size > 20 * 1024 * 1024) { alert('Fichier trop gros'); return; }
+  const filePath = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const { error: uErr } = await supabase.storage.from('documents').upload(filePath, file);
+  if (uErr) { alert('Erreur upload : ' + uErr.message); return; }
+  const { error: iErr } = await supabase.from('documents').insert({ titre, description, categorie, fichier_path: filePath, fichier_taille_ko: Math.round(file.size / 1024), fichier_type: file.type, visible: true, uploade_par: ADMIN_EMAIL });
+  if (iErr) { alert('Erreur : ' + iErr.message); return; }
+  document.getElementById('docFile').value = '';
+  document.getElementById('docTitre').value = '';
+  document.getElementById('docDescription').value = '';
+  alert('✓ Document publié');
+  loadDocuments();
+};
+window.deleteDocument = async function(id, path) {
+  if (!confirm('Supprimer ce document ?')) return;
+  await supabase.storage.from('documents').remove([path]);
+  const { error } = await supabase.from('documents').delete().eq('id', id);
+  if (error) { alert('Erreur : ' + error.message); return; }
+  loadDocuments();
+};
+
+checkAuth();
+supabase.auth.onAuthStateChange((event, session) => { if (event === 'SIGNED_IN') checkAuth(); });
+</script>
+</body>
+</html>
